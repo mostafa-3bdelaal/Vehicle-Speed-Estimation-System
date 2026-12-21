@@ -22,7 +22,7 @@ class ViewTransformer:
     def __init__ (self,source:np.array, target:np.array) -> None:
         source=source.astype(np.float32)
         target=target.astype(np.float32)
-        self.m=cv2.getprespectiveTransform(source,target)
+        self.m=cv2.getPerspectiveTransform(source,target)
 
     def transform_points(self, points: np.ndarray) -> np.ndarray:
         if points.size == 0:
@@ -77,7 +77,7 @@ if __name__ == "__main__":
     args=parse_arguments()
 
     api_key=args.roboflow_api_key
-    api_key=os.environ.get('ROPOFLOW_API_KEY',api_key)
+    api_key=os.environ.get('ROBOFLOW_API_KEY',api_key)
     if api_key is None:
         raise ValueError("Roboflow API key is missing. Please provide it as an argument or set the "
                           "ROBOFLOW_API_KEY environment variable.")
@@ -89,7 +89,7 @@ if __name__ == "__main__":
 
     model=get_roboflow_model(model_id=args.model_id,api_key=args.roboflow_api_key)
 
-    byte_track=sv.ByteTrack(fram_rate=video_info.fps,track_activation_threshold=args.confidence_threshold)
+    byte_track=sv.ByteTrack(frame_rate=video_info.fps,track_activation_threshold=args.confidence_threshold)
 
     thickness=sv.calculate_optimal_line_thickness(resolution_wh=video_info.resolution_wh)
 
@@ -103,7 +103,7 @@ if __name__ == "__main__":
                         text_position=sv.TextPosition.BOTTOM_CENTER
                )
 
-    trace_annotator=sv.TraceAnnotator(thickess=thickness,
+    trace_annotator=sv.TraceAnnotator(thickness=thickness,
                                       trace_length=video_info.fps*2,
                                       position=sv.TracePosition.BOTTOM_CENTER
                )
@@ -114,7 +114,7 @@ if __name__ == "__main__":
     polygon_zone = sv.PolygonZone(polygon=SOURCE)
     view_transformer=ViewTransformer(source=SOURCE,target=TARGET)
 
-    coordinate=defaultdict(lambda: deque(maclen=video_info.fps))
+    coordinate=defaultdict(lambda: deque(maxlen=video_info.fps))
 
     
     with sv.VideoSink(args.target_video_path, video_info) as sink:
